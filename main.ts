@@ -46,6 +46,14 @@ function verifyGate(line, w) {
   if (!/week/i.test(line)) throw new Error("verifyGate: line never says it is about the week");
   const namedDays = w.days.filter(([day]) => line.includes(day)).length;
   if (namedDays < 2) throw new Error("verifyGate: line names fewer than two weekdays");
+  // A week diary must read in calendar order: each named weekday has to
+  // appear after the one before it, or the five beats are a shuffled list.
+  const positions = w.days.map(([day]) => line.indexOf(day));
+  for (let i = 1; i < positions.length; i++) {
+    if (positions[i] <= positions[i - 1]) {
+      throw new Error(`verifyGate: ${w.days[i][0]} does not follow ${w.days[i - 1][0]} in the line`);
+    }
+  }
   if (!line.endsWith(".")) throw new Error("verifyGate: line is not a finished sentence");
   if (!/shipped the apology/.test(line)) {
     throw new Error("verifyGate: punchline (shipping the apology) lost in the render");
